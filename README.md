@@ -1,0 +1,66 @@
+# Gravity Yard — a physics sandbox
+
+Build it. Break it. A 2D physics sandbox that runs offline in a desktop browser
+from static files — no network, no build step, no library.
+
+## Play
+
+Serve `game/` with any static server (or `node serve.ts`) and open
+`http://localhost:8080` in desktop Chrome. Keyboard + mouse.
+
+| Tool | Key | What it does |
+| --- | --- | --- |
+| Plank | 1 | Drag to draw a beam. Endpoints snap to nearby joints, so trusses hold. |
+| Crate | 2 | Click to drop a crate. |
+| Ball | 3 | Click to drop a bouncy ball. |
+| Wheel | 4 | Click to drop a wheel. |
+| Rope | 5 | Drag from point to point to tie a rope (pulls only). |
+| Wrecker | 6 | Click to hang a wrecking ball from the ceiling, then swing it. |
+| Grab | 7 | Drag parts around. |
+| Erase | 8 | Click a part to remove it. |
+
+| Action | Key |
+| --- | --- |
+| Rain balls | Space |
+| Quake | E |
+| Wind | W (toggles direction) |
+| Gravity on/off | G |
+| Presets: tower / bridge / car | T / B / V |
+| Clear yard | C |
+| Pause | P |
+| Drive the car | A / D (hold) |
+
+## What is in the yard
+
+- A hand-written Verlet physics engine (`game/src/physics.js`): points, distance
+  sticks that snap when overstretched, circle collisions, point-vs-plank
+  collisions so balls rest on beams, and ground friction.
+- Three presets: a plank truss **tower**, a **suspension bridge** (deck hung by
+  ropes from fixed anchors, balls roll across it), and a **car** (crate chassis,
+  two wheels, rigid axles, motor drive with A/D).
+- Chaos: wrecking ball, quake, wind, gravity toggle, ball rain.
+- Score: parts built + sticks broken + balls dropped.
+- Tiny WebAudio bleeps (no sound files). Best score is kept in localStorage.
+
+## Screenshots
+
+Real renders of the game's own code in Chrome (`?shot=…&seed=1`, see `shots.json`):
+
+1. `1-start.jpg` — title over the standing tower preset.
+2. `2-motion.jpg` — balls and a wheel rolling on the suspension bridge.
+3. `3-collapse.jpg` — the tower toppling under the wrecker + quake.
+4. `4-build.jpg` — the car parked, intact, next to a player-built truss tower.
+
+## Hand in
+
+`main.ts` (Node 22, stdlib only) copies `game/` and `screenshots/` to `/output`
+and writes `/output/dossier.json` with `buildDossier` from
+`vendor/makefun-game.ts` (kit copy, unchanged):
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+## Licence
+
+MIT — see `LICENSE`.
