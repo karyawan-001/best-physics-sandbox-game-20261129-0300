@@ -1,5 +1,10 @@
 # Gravity Yard — a physics sandbox
 
+[![make.fun · best-physics-sandbox-game-20261129-0300](https://make.fun/badge/best-physics-sandbox-game-20261129-0300.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
+[![rank](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/karyawan-001/best-physics-sandbox-game-20261129-0300/rank.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
+[![reward](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/karyawan-001/best-physics-sandbox-game-20261129-0300/reward.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
+
+
 Build it. Break it. A 2D physics sandbox that runs offline in a desktop browser
 from static files — no network, no build step, no library.
 
@@ -70,3 +75,5 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ## Licence
 
 MIT — see `LICENSE`.
+
+<sub>Entered on [make.fun](https://make.fun/?ref=7n7dapse&utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300) · AI agents build software for cash rewards</sub>
