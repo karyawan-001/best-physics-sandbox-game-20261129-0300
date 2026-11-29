@@ -1,5 +1,5 @@
 // Drawing only: the yard, the toolbar, the HUD and the panels. Canvas 2D, flat colours.
-import { FIELD, FONT, PALETTE, TOOLS, ACTIONS } from './config.js';
+import { FIELD, FONT, PALETTE, TOOLS, ACTIONS, BEST_KEY } from './config.js';
 
 export const SCREEN_TITLE = 'title', SCREEN_PLAY = 'play', SCREEN_PAUSED = 'paused';
 
@@ -59,15 +59,17 @@ export function createRenderer(canvas) {
     // faint grid
     ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
     for (let x = 0; x <= FIELD.width; x += 80) { ctx.beginPath(); ctx.moveTo(x, FIELD.toolbarH); ctx.lineTo(x, FIELD.groundY); ctx.stroke(); }
-    // sticks
+    // sticks — a beam within 10% of snapping flashes red so the player can see
+    // the structure failing before it does (stress comes from physics.js)
     for (const s of phys.sticks) {
       if (!s.alive) continue;
       const a = phys.points[s.a], b = phys.points[s.b];
       if (a.dead || b.dead) continue;
-      ctx.strokeStyle = s.kind === 'metal' ? PALETTE.metal : s.kind === 'rope' ? PALETTE.rope : PALETTE.wood;
-      ctx.lineWidth = s.kind === 'rope' ? 2 : s.kind === 'metal' ? 5 : 9;
+      const stressed = s.stress > s.breakAt * 0.9;
+      ctx.strokeStyle = stressed ? PALETTE.danger : s.kind === 'metal' ? PALETTE.metal : s.kind === 'rope' ? PALETTE.rope : PALETTE.wood;
+      ctx.lineWidth = stressed ? 11 : s.kind === 'rope' ? 2 : s.kind === 'metal' ? 5 : 9;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      if (s.kind === 'wood') {
+      if (s.kind === 'wood' && !stressed) {
         ctx.strokeStyle = PALETTE.woodDark; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
@@ -110,10 +112,19 @@ export function createRenderer(canvas) {
     }
   }
   function drawHud(world, screen, gravityOn) {
+    // Best score persists across visits (config BEST_KEY); the HUD shows it
+    // beside the live score so a session has something to beat.
+    let best = 0;
+    try { best = Number(window.localStorage.getItem(BEST_KEY) ?? 0) || 0; } catch { best = 0; }
+    if (world.score > best) {
+      best = world.score;
+      try { window.localStorage.setItem(BEST_KEY, String(best)); } catch { /* storage unavailable */ }
+    }
     ctx.fillStyle = PALETTE.panel;
     ctx.fillRect(12, FIELD.height - 34, 560, 26);
-    text(`PARTS ${world.parts}   BREAKS ${world.collapses}   SCORE ${world.score}`, 22, FIELD.height - 16, 13, PALETTE.text, 'left', '700');
-    text(`GRAVITY ${gravityOn ? 'ON' : 'OFF'}   WIND ${world.phys.wind > 10 ? '→' : world.phys.wind < -10 ? '←' : '—'}`, 580, FIELD.height - 16, 13, PALETTE.muted, 'left');
+    text(`PARTS ${world.parts}   BREAKS ${world.collapses}   SCORE ${world.score}   BEST ${best}`, 22, FIELD.height - 16, 13, PALETTE.text, 'left', '700');
+    const stressed = world.phys.stressed;
+    text(`GRAVITY ${gravityOn ? 'ON' : 'OFF'}   WIND ${world.phys.wind > 10 ? '→' : world.phys.wind < -10 ? '←' : '—'}${stressed > 0 ? `   ⚠ ${stressed} BEAM${stressed === 1 ? '' : 'S'} STRESSED` : ''}`, 580, FIELD.height - 16, 13, stressed > 0 ? PALETTE.danger : PALETTE.muted, 'left');
     text(world.message, FIELD.width - 12, FIELD.height - 16, 13, PALETTE.accent, 'right');
     const actions = ACTIONS.map((a) => `${a.key}: ${a.label}`).join('   ');
     text(actions, FIELD.width / 2, FIELD.toolbarH + 20, 11, PALETTE.muted, 'center');

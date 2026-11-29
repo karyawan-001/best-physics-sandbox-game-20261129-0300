@@ -33,14 +33,18 @@ Serve `game/` with any static server (or `node serve.ts`) and open
 ## What is in the yard
 
 - A hand-written Verlet physics engine (`game/src/physics.js`): points, distance
-  sticks that snap when overstretched, circle collisions, point-vs-plank
-  collisions so balls rest on beams, and ground friction.
+  sticks that snap when overstretched, circle collisions with real bounce
+  (balls rebound ~67 px from a 300 px drop; resting contacts don't jitter),
+  point-vs-plank collisions so balls rest on beams, and ground friction.
+  Sticks report their stress, so a beam about to snap flashes red.
 - Three presets: a plank truss **tower**, a **suspension bridge** (deck hung by
   ropes from fixed anchors, balls roll across it), and a **car** (crate chassis,
-  two wheels, rigid axles, motor drive with A/D).
+  two wheels, rigid axles, motor drive with A/D — D drives right, A left;
+  the metal wheel frames and axles are tough enough to survive their own motor).
 - Chaos: wrecking ball, quake, wind, gravity toggle, ball rain.
-- Score: parts built + sticks broken + balls dropped.
-- Tiny WebAudio bleeps (no sound files). Best score is kept in localStorage.
+- Score: parts built + sticks broken + balls dropped; best score is kept in
+  localStorage and shown in the HUD. Beams within 10% of snapping flash red
+  with a "BEAMS STRESSED" warning.
 
 ## Screenshots
 

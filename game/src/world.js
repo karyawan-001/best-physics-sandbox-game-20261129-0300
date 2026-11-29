@@ -93,8 +93,12 @@ export function createWorld(random) {
       const a = (k * Math.PI) / 2;
       rim.push(phys.addPoint(x + Math.cos(a) * r, y + Math.sin(a) * r, 7, { entity: e.id, kind: 'wheel' }));
     }
-    for (const ri of rim) phys.addStick(c, ri, { breakAt: 1.5, kind: 'metal' });
-    for (let k = 0; k < 4; k += 1) phys.addStick(rim[k], rim[(k + 1) % 4], { breakAt: 1.5, kind: 'metal' });
+    // Metal wheel frames are tough (breakAt 2.5): the motor spins the rim fast,
+    // and at breakAt 1.5 the spokes snapped under their own spin within ~2 s
+    // of holding D — the car fell apart before it reached the ramp. Wood
+    // planks (1.18) and crates (1.35) still snap; metal should not.
+    for (const ri of rim) phys.addStick(c, ri, { breakAt: 2.5, kind: 'metal' });
+    for (let k = 0; k < 4; k += 1) phys.addStick(rim[k], rim[(k + 1) % 4], { breakAt: 2.5, kind: 'metal' });
     return e;
   }
   function addRope(x1, y1, x2, y2, builtBy = 'player') {
@@ -119,8 +123,8 @@ export function createWorld(random) {
     const w2 = addWheel(x + 44, groundY - 20, 20, builtBy);
     const body = addBox(x, groundY - 75, 62, builtBy);
     const bodyPts = entityPoints(body.id), w1Pts = entityPoints(w1.id), w2Pts = entityPoints(w2.id);
-    phys.addStick(bodyPts[3], w1Pts[0], { breakAt: 2.0, kind: 'metal' });
-    phys.addStick(bodyPts[2], w2Pts[0], { breakAt: 2.0, kind: 'metal' });
+    phys.addStick(bodyPts[3], w1Pts[0], { breakAt: 2.5, kind: 'metal' });
+    phys.addStick(bodyPts[2], w2Pts[0], { breakAt: 2.5, kind: 'metal' });
     // motor: spin the wheels by nudging rim points tangentially each step (done in step())
     e.wheels = [w1.id, w2.id];
     return e;
@@ -220,8 +224,14 @@ export function createWorld(random) {
               const c = phys.points[entityPoints(wid)[0]];
               const dx = p.x - c.x, dy = p.y - c.y;
               const len = Math.hypot(dx, dy) || 1;
-              p.x += (-dy / len) * dir * 2.2;
-              p.y += (dx / len) * dir * 2.2;
+              // NOTE: the sign looks backwards — a lone wheel rolls right with
+              // the opposite sign, but once the axles tie the hubs to the heavy
+              // chassis the rolling inverts, and D drove the whole car LEFT.
+              // Verified in a Node smoke test (flat yard, hold D 3 s): the car
+              // moved -530 px before this flip, +right after it. A and D are
+              // now: D drives right, A drives left.
+              p.x += (dy / len) * dir * 2.2;
+              p.y += (-dx / len) * dir * 2.2;
             }
           }
         }
