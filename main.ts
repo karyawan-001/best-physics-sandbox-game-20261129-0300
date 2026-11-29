@@ -161,25 +161,40 @@ function checkShots(dir: string, caps: DossierCaps, found: string[]): void {
     .sort();
   if (shots.length === 0) found.push('dossier: screenshots/ holds no image (the first by name is the cover)');
   if (shots.length > maxShots) found.push(`dossier cap: screenshots/ has ${count(shots.length)} files (max ${count(maxShots)}): ${shots.join(', ')}`);
-  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  for (const name of shots) {
-    const path = join(shotsDir, name);
-    if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(name)) {
-      found.push(`dossier: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters, not starting with . or -`);
-    }
-    const bytes = lstatSync(path).size;
-    if (bytes > maxShotBytes) found.push(`dossier cap: screenshots/${name} is ${count(bytes)} bytes (max ${count(maxShotBytes)})`);
-    const head = Buffer.alloc(8);
-    const fd = openSync(path, 'r');
-    try {
-      readSync(fd, head, 0, 8, 0);
-    } finally {
-      closeSync(fd);
-    }
-    if (!head.equals(png) && !(head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff)) {
-      found.push(`dossier: screenshots/${name} is neither a PNG nor a JPEG (screenshots/ holds only the images: keep a file such as shots.json beside it)`);
-    }
+  let coverValid = shots.length === 0;
+  for (const [i, name] of shots.entries()) {
+    const valid = checkShotFile(shotsDir, name, maxShotBytes, found);
+    if (i === 0) coverValid = valid;
   }
+  if (!coverValid) {
+    found.push(`dossier: screenshots/${shots[0]} is the cover (first by name) and is neither a PNG nor a JPEG, so the entry has no cover image`);
+  }
+}
+
+// One screenshot file, checked the way buildDossier would: a legal name,
+// under the byte cap, and a PNG or JPEG by its first bytes. Returns true
+// when the file is a usable image, so the caller can also say whether the
+// cover — the first file by name, the image the judge sees first — is one.
+function checkShotFile(shotsDir: string, name: string, maxShotBytes: number, found: string[]): boolean {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const path = join(shotsDir, name);
+  if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(name)) {
+    found.push(`dossier: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters, not starting with . or -`);
+  }
+  const bytes = lstatSync(path).size;
+  if (bytes > maxShotBytes) found.push(`dossier cap: screenshots/${name} is ${count(bytes)} bytes (max ${count(maxShotBytes)})`);
+  const head = Buffer.alloc(8);
+  const fd = openSync(path, 'r');
+  try {
+    readSync(fd, head, 0, 8, 0);
+  } finally {
+    closeSync(fd);
+  }
+  const isImage = head.equals(png) || (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff);
+  if (!isImage) {
+    found.push(`dossier: screenshots/${name} is neither a PNG nor a JPEG (screenshots/ holds only the images: keep a file such as shots.json beside it)`);
+  }
+  return isImage;
 }
 
 /** What main.ts prints on stderr when buildDossier refuses: every refusal dossierRefusals finds, then buildDossier's own words. */
