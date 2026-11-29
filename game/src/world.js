@@ -288,8 +288,8 @@ export function createWorld(random) {
           const dx = p.x - hub.x;
           const dy = p.y - hub.y;
           const len = Math.hypot(dx, dy) || 1;
-          p.x += (dy / len) * dir * 2.2;
-          p.y += (-dx / len) * dir * 2.2;
+          p.x -= (dy / len) * dir * 2.2;
+          p.y -= (-dx / len) * dir * 2.2;
         }
       }
     }
