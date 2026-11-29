@@ -41,6 +41,8 @@ Serve `game/` with any static server (or `node serve.ts`) and open
   ropes from fixed anchors, balls roll across it), and a **car** (crate chassis,
   two wheels, rigid axles, motor drive with A/D — D drives right, A left;
   the metal wheel frames and axles are tough enough to survive their own motor).
+- The renderer draws joint bolts on truss joints, spokes on wheels, cross-braces
+  on crates and ground ticks, and flashes stressed beams red with a dashed outline.
 - Chaos: wrecking ball, quake, wind, gravity toggle, ball rain.
 - Score: parts built + sticks broken + balls dropped; best score is kept in
   localStorage and shown in the HUD. Beams within 10% of snapping flash red
